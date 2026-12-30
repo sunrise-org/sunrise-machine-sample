@@ -8,13 +8,13 @@ pub fn register(registrar: &mut dyn Registrar) -> Result<AttachmentKey<u32>, Str
     )
 }
 
-fn encode(visits: &u32) -> Result<Compound, AttachmentError> {
+fn encode(visits: &u32, _: &CodecContext) -> Result<Option<Compound>, AttachmentError> {
     let mut saved = Compound::default();
     saved.insert("visits".into(), Tag::Long(i64::from(*visits)));
-    Ok(saved)
+    Ok(Some(saved))
 }
 
-fn decode(saved: &Compound) -> Result<u32, AttachmentError> {
+fn decode(saved: &Compound, _: &CodecContext) -> Result<u32, AttachmentError> {
     let Some(Tag::Long(visits)) = saved.get(&"visits".into()) else {
         return Err(AttachmentError::Decode);
     };
@@ -93,13 +93,17 @@ mod tests {
     #[test]
     fn persisted_visit_count_round_trips_without_truncation() {
         for visits in [0, 1, u32::MAX] {
-            assert_eq!(decode(&encode(&visits).unwrap()), Ok(visits));
+            let saved = encode(&visits, &CodecContext::empty()).unwrap().unwrap();
+            assert_eq!(decode(&saved, &CodecContext::empty()), Ok(visits));
         }
     }
 
     #[test]
     fn malformed_saved_count_is_refused() {
-        assert_eq!(decode(&Compound::default()), Err(AttachmentError::Decode));
+        assert_eq!(
+            decode(&Compound::default(), &CodecContext::empty()),
+            Err(AttachmentError::Decode)
+        );
         for value in [
             Tag::Int(1),
             Tag::Long(-1),
@@ -107,7 +111,10 @@ mod tests {
         ] {
             let mut saved = Compound::default();
             saved.insert("visits".into(), value);
-            assert_eq!(decode(&saved), Err(AttachmentError::Decode));
+            assert_eq!(
+                decode(&saved, &CodecContext::empty()),
+                Err(AttachmentError::Decode)
+            );
         }
     }
 }

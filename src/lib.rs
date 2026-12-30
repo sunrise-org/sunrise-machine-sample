@@ -128,6 +128,9 @@ fn container() -> ModContainer {
         outputs: vec![1],
         insert_rules: Vec::new(),
         menu: Some(MACHINE_MENU.into()),
+        items_path: Vec::new(),
+        silent_set_item: false,
+        handler_only: false,
     }
 }
 

@@ -34,7 +34,7 @@ fn transfer(
     let Some(CommandArgumentValue::BlockPos(pos)) = command.argument("tank") else {
         return Err(Text::literal("Expected the position of a sample machine.").into());
     };
-    let Some(level) = player.entity().level(host) else {
+    let Some(level) = player.body(host).and_then(|body| body.entity().level(host)) else {
         return Err(Text::literal("The player is no longer in a level.").into());
     };
     if !level
@@ -58,7 +58,7 @@ fn transfer(
         (&tank, &bucket)
     };
     let amount = host
-        .transaction(|host, tx| move_resources(host, from, to, |_| true, 1_000, Some(tx)))
+        .transaction(|host, tx| move_resources(host, from, to, |_, _| true, 1_000, Some(tx)))
         .map_err(|_| Text::literal("Transfer refused; no fluid moved."))?;
     let _ = host
         .commands()

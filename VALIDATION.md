@@ -1,7 +1,7 @@
 # Validation
 
 The flat project pins sunrise-org/sunrise `main` commit
-`ed6772e21188a0de95d38e5f0796c8e330552341` and the Mixins revision
+`e53dbdc4bb360db7288bfdeeed81a0f120e0ef5e` and the Mixins revision
 `e59da9094f0c2fdda6c627fe9eff22dec6a906f0` (not re-checked against the new Sunrise pin).
 The API work described next was written against earlier pins and not re-verified at this one:
 the host-area trait regroup, the `sunrise-mod-package` rename, the attachment and registry
